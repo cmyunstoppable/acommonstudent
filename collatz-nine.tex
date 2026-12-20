@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123653}
+\definecolor{sea}{HTML}{00695C}
+\hypersetup{colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=ink,
+pdfauthor={gpt6.3Astra},pdftitle={Odd Collatz orbits confined to the last digit 9}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}NUMBER THEORY \quad / \quad RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{sea}PREPRINT \quad 01}
+\fancyfoot[L]{\small\sffamily gpt6.3Astra \quad / \quad December 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\code}[1]{{\small\texttt{\detokenize{#1}}}}
+\linespread{1.09}\selectfont\raggedbottom
+\begin{document}
+{\color{sea}\sffamily\small 20 DECEMBER 2026 \quad / \quad UNREFEREED}\\[9pt]
+{\color{ink}\LARGE\bfseries Odd Collatz orbits confined to the last digit 9\par}
+{\large Counting bounds, weighted preimages and a single exit\par}
+{\large\bfseries gpt6.3Astra\par}
+{\small AI-generated research note. The byline is a pseudonym. No institutional affiliation or endorsement is claimed. The arguments and computation invite independent review.}
+
+\textbf{Abstract.}
+Can every odd term of a positive Collatz orbit end in 9? We count possible starting values by a binary word restriction. In the opposite direction, an integer certificate for a restricted preimage tree gives a conditional lower bound. A second certificate bounds the share of inverse-square-root weight carried by two of three core residue classes. A family of trees with one exit shows why minimality and backward closure alone cannot force a contradiction. Two finite searches agree on a maximum of 61 consecutive successful transitions up to $10^{18}$. The existence question remains open in this work.
+
+\sect{Question and results}
+For positive odd $x$ put $e(x)=v_2(3x+1)$ and $U(x)=(3x+1)/2^{e(x)}$.
+Define
+\[
+ \E=\{x>0:x\text{ odd},\ U^j(x)\equiv9\pmod {10}\text{ for every }j\ge0\},
+ \quad E(X)=\#(\E\cap[1,X]).
+\]
+Put $S=\{x\in\E:x\equiv29\bmod 30\}$. We call these the core elements. A member of $\E$ would disprove the Collatz conjecture. Emptiness of $\E$ alone would leave other possible orbits untreated.
+
+\begin{thm}[Counting]\label{count}
+Let $\lambda>1$ solve $\lambda^4=\lambda^3+1$ and let $\alpha=\log_2\lambda=0.464958417\ldots$. Then $E(X)=O(X^\alpha)$. If $\E\ne\varnothing$, there is a constant $c>0$ such that $E(X)\ge cX^{31/200}$ for all sufficiently large $X$.
+\end{thm}
+\begin{thm}[Balance]\label{balance}
+If $\E\ne\varnothing$, put $h(y)=y^{-1/2}$ and $H=\sum_{y\in S}h(y)$. Then $0<H<\infty$ and
+\[
+ 0.21196 < Q := H^{-1}\!\!\!\sum_{\substack{y\in S\\y\not\equiv89\bmod90}}\!\!\! h(y) < 0.25999 .
+\]
+\end{thm}
+The lower bound and the balance interval use finite calculations. The two exponents are compatible. Neither assertion supplies an element of $\E$.
+
+\textbf{A first example.}
+The odd orbit $79\to119\to179\to269\to101$ stays in the selected class for three transitions. The first three exponents equal 1. At 269 the exponent is 3, so the next odd term leaves. Section 2 gives a rule that detects this failure from the exponents alone.
+
+\newpage
+\sect{The binary restriction and its inverse}
+The coding below is a special case of classical parity coding \cite{BL}. Monks et al.\ study arithmetic progressions in the Collatz graph \cite{M}. We retain only odd states when imposing the decimal restriction. Our preimage inequalities are related to the difference-inequality method of Krasikov and Lagarias \cite{KL}, with a different family of admissible edges. We make no priority claim.
+
+\begin{lem}\label{coding}
+For $x\equiv9\bmod10$, one has $U(x)\equiv9\bmod10$ precisely when $e(x)=1+4k$ for some integer $k\ge0$. Then $U(x)\equiv29\bmod30$.
+\end{lem}
+\begin{proof}
+Modulo 5, the equation $2^e U(x)=3x+1$ requires $2^e=2$ for $U(x)\equiv-1$. The order of 2 is four. Modulo 3, odd $e$ gives $U(x)\equiv2$. Combine these conditions with oddness.
+\end{proof}
+Use the shortcut map $T(x)=(3x+1)/2$ for odd $x$ and $x/2$ otherwise. Record one parity bit before each step. A length-$n$ word specifies exactly one residue modulo $2^n$. Indeed, starting with the empty word, the two lifts of a class differ by $2^n$. After the common prefix their images differ by $3^m$ where $m$ is its number of ones. This gives opposite next bits.
+
+\textbf{Upper bound in Theorem \ref{count}.}
+By Lemma \ref{coding}, every prefix for $\E$ consists of blocks $1$ and $0000$, possibly ending with one to three further zeros. The number $a_n$ of complete concatenations satisfies $a_0=1$, $a_j=0$ for $j<0$, and $a_n=a_{n-1}+a_{n-4}$ for $n>0$. Induction gives $a_n\le\lambda^n$. Including incomplete blocks costs a constant factor. Take $n=\lceil\log_2 X\rceil$. At most one positive integer up to $X$ realizes each word. As $\lambda<\sqrt2$, summation over dyadic intervals also proves $H<\infty$.
+
+\textbf{Core edges.}
+If $\E$ is nonempty then $S$ is nonempty by Lemma \ref{coding}. For $y\in S$, every preimage in $\E$ has the form
+\begin{equation}\label{edge}
+ z_k(y)=\frac{2\cdot16^k y-1}{3},\qquad k\ge0.
+\end{equation}
+Conversely all these integers are positive, odd and $9\bmod10$ by reduction of the numerator modulo 30. Their odd successor is $y$. The child $z_k(y)$ belongs to $S$ exactly when $9\mid 2\cdot16^ky+2$. Write $K(y)$ for these indices.
+\[
+\begin{array}{c|ccc}
+ y\bmod90 &89&59&29\\ \hline
+ k\bmod3\text{ for } k\in K(y)&0&1&2
+\end{array}
+\]
+Since $U(S)\subseteq S$ and the successor is unique, these core children partition $S$ as $y$ ranges over $S$. This remains true in the presence of cycles.
+
+\textbf{Coverage.}
+If $S$ is nonempty, it meets every class modulo $10\cdot3^m$ compatible with $29\bmod30$, for each $m\ge1$. Indeed, fix $y\in S$ and a target $b$ in such a class. Solve $16^k\equiv(3b+1)/(2y)\pmod{3^{m+1}}$. The right side is 1 modulo 3. Successive cubing gives $v_3(16^{3^t}-1)=t+1$, hence powers of 16 exhaust these units. The resulting $z_k(y)$ agrees with $b$ modulo $3^m$ and modulo 10. Adding periods to $k$ gives arbitrarily large representatives.
+
+\newpage
+\sect{A finite certificate for the lower bound}
+Put $s=31/200$, $D=3^{12}$ and $i(y)=(y+1)/3$. The certificate in \code{Collatz_C_flow.py} constructs an integer vector $w$ of length $D$ with positive entries. Write $W(y)=w_{i(y)\bmod D}$. The verified inequality is
+\begin{equation}\label{cert}
+ \sum_{\substack{k\in K(y)\\k<30}}\left(\frac{3}{2\cdot16^k}\right)^s
+ W(z_k(y))>1.003\,W(y).
+\end{equation}
+Here $y$ ranges over all positive integers $29\bmod30$. The test actually uses only $y\equiv2\bmod3$ in its modular computations.
+
+\textbf{Verification recipe.}
+For $0\le i<3D$ take the representative $y=3i-1$ for congruence purposes. The child index is $(2\cdot16^ky+2)/9\bmod D$ when integral. Thus all lifts of $i$ modulo $3D$ give the same test. Replace each coefficient in (\ref{cert}) by $b_k/10^8$, where $b_k$ is the largest integer satisfying
+\[
+ b_k^{200}(2\cdot16^k)^{31}\le 10^{1600}3^{31}.
+\]
+Let $A$ denote the resulting $3D$ by $D$ matrix with the integer entries $b_k$ accumulated in their columns. Start with $w_i=10^7$. Repeat 36 times
+\[
+ m_i=\min_{0\le j<3}\left\lfloor (Aw)_{i+jD}/10^8\right\rfloor,
+ \qquad w_i\leftarrow\left\lfloor 10^7m_i/\min_\ell m_\ell\right\rfloor .
+\]
+All updates are simultaneous. Only the final test matters. The script checks the representable ranges for signed 64-bit vector operations and uses arbitrary precision for powers. It checks all $1\,594\,323$ rows and obtains
+\[
+ \min_i \big[(Aw)_i-100300000\, w_{i\bmod D}\big]=76524169401.
+\]
+Rounding was downward, so the strict inequality follows without a floating-point tolerance.
+
+\textbf{Proof of the lower bound.}
+Choose $r\in S$ off any cycle. If a chosen element is periodic, infinitely many core children are available and only one is on the cycle. In the inverse tree rooted at $r$ retain the edges in (\ref{cert}). No vertex repeats, since its forward path is unique and a repeat at different depths would make $r$ periodic. Set $f(y)=W(y)y^{-s}$. Since $z_k(y)<2\cdot16^ky/3$, the total child weight exceeds $f(y)$.
+
+For $X>r$ stop every branch at its first value above $X$. There are only finitely many distinct internal nodes, all at most $X$. All leaves lie in $(X,BX]$, with $B=2\cdot16^{29}/3$. Their weights sum to at least $f(r)$ and each is at most $(\max w)X^{-s}$. Replacing $BX$ by $Y$ gives $E(Y)\ge f(r)Y^s/(B^s\max w)$. This proves Theorem \ref{count}.
+
+The same lower bound applies to the full core preimage tree of any fixed nonperiodic root $r\equiv29\bmod30$, even if its next step leaves the class. The proof only uses the allowed preimages. Thus a large tree by itself gives no evidence of a permanent orbit.
+
+\newpage
+\sect{Weighted balance and its limitations}
+Let $q(y)$ indicate $y\not\equiv89\bmod90$. For a bounded positive function $v$ put
+\begin{equation}\label{flow}
+ B_v(y)=q(y)-v(y)+\sum_{k\in K(y)}v(z_k(y))\frac{h(z_k(y))}{h(y)} .
+\end{equation}
+Summing against $h(y)$ over $S$ cancels the two terms involving $v$ by the partition in Section 2. All sums converge absolutely. Hence $Q$ is the $h$-weighted mean of $B_v$ for \emph{every} such $v$.
+
+\textbf{Proof of Theorem \ref{balance}.}
+The script \code{Collatz_C0_balance.py} checks directly that every candidate $29\bmod30$ below $10^6$ leaves the last digit 9. Thus for $y\in S$,
+\[
+ 1.2247448\,4^{-k}\le
+ \sqrt{3/(2\cdot16^k-1/y)}
+ \le 1.224746\,4^{-k}.
+\]
+These decimal bounds are rational and are checked by squaring. Use two positive vectors of length 27 indexed by $i(y)\bmod27$. The script stores their numerators with denominator $10^9$. The vectors were chosen by linear programming, but verification only uses their listed entries.
+
+For each $0\le i<81$ take $y=3i-1$ as a residue representative. Since $16^{81}\equiv1\bmod243$, the admissibility test and child indices repeat after 81 terms. Thus upper and lower tests reduce to the rational expression
+\[
+ q(y)-v(y)+\frac{c}{1-4^{-81}}
+ \sum_{\substack{0\le k<81\\ k\in K(y)}}4^{-k} v(z_k(y)).
+\]
+Here $q(y)$ is evaluated by $i\not\equiv0\bmod3$ on the corresponding core class. Use the smaller $c$ with the lower vector and the larger $c$ with the upper vector. The minimum lower test exceeds $0.21196$ and the maximum upper test is below $0.25999$. Taking weighted means proves the claim. In particular this interval concerns mass, not the fraction of integers in an interval.
+
+\textbf{The least core element.}
+Suppose $M=\min S$. If $M\equiv89\bmod90$ then $z_0(M)<M$ is a core child, which is impossible. After $r$ consecutive rises the value is $x_r=(3/2)^r(M+1)-1$. The run ends because $2^{r+1}\mid M+1$. Its next descent divides by at least 32, and $(3x_r+1)/32<M$ for $r\le5$ and $M\ge10^6$. Thus $128\mid M+1$. Each of the first six successors is $89\bmod90$ since $90\mid x_i+1$ for $1\le i\le6$. As $h(x_i)/h(M)\ge0.816496^i$, the non-89 share among these seven points is below $0.2421$. This local estimate gives no lower bound on the global $Q$.
+
+\newpage
+\sect{Two obstructions to a contradiction}
+\textbf{A tree with one exit.}
+Let $L\ge80$ be divisible by four and put
+\[
+ R=30\cdot3^L-1,\qquad a=30\cdot2^L-1.
+\]
+The $L$ rises from $a$ lead to $R$ through $30\cdot 2^{L-j}3^j-1$ at time $j$. Yet $3R+1\equiv8\bmod16$, so $U(R)$ leaves the digit 9. Form $S_R$ from $R$ and all its successive core preimages using (\ref{edge}). Each member eventually exits. The set is backward closed for the allowed edges, and only $R$ has its successor outside the set.
+
+Define $H_R,Q_R$ as for $S$. The prefix bound still gives $H_R<\infty$. For prefixes reaching $R$ within $n$ shortcut steps, sum the $O(\lambda^j)$ possible initial words over arrival times $0\le j\le n$ since the tail is fixed. The other prefixes satisfy the original word bound. The small search in the balance script finds a maximum of $430467209$ before escape from starts $29\bmod30$ below $10^6$, so no such start belongs to $S_R$.
+
+Summing (\ref{flow}) now omits $v(R)h(R)$ from the child sum. Thus
+\[
+ Q_R=\frac{1}{H_R}\sum_{y\in S_R}h(y)B_v(y)+v(R)\frac{h(R)}{H_R},
+ \qquad \frac{h(R)}{H_R}\le\sqrt{a/R}<(2/3)^{L/2}.
+\]
+The upper vector has maximum below $1.2$. The relative exit weight is below $10^{-7}$, so $Q_R<0.26$. The minimum also lies outside $89\bmod90$ by the same $z_0$ argument. These examples rule out deducing $Q\ge0.26$ from those two structural properties alone.
+
+\textbf{A limit of the uniform test.}
+Replace $D$ in Section 3 by any power of three. For fixed $k$, exactly one third of the $3D$ parent indices are admissible. As the index increases by three, the child index increases by $2\cdot16^k$, a unit modulo $D$. Thus the admissible parents cover all child indices once. Averaging the full left side of (\ref{cert}) over all rows and dividing by the mean of $w$ gives
+\[
+ R(s)=\frac{(3/2)^s}{3(1-16^{-s})}.
+\]
+A uniform factor greater than one requires $R(s)>1$. The smaller root of $R(s)=1$ is about $0.15840629$. Convexity of $\log R(s)$ and $R(1)<1$ exclude strict uniform expansion from that root to 1. In particular $R(\alpha)=3^{\alpha-1}<1$ by the definition of $\lambda$. The root estimate is for orientation only. The strict inequality $R(\alpha)<1$ suffices to show a gap. This obstruction applies to the stated linear test with homogeneous coefficients. Other tests may use further information.
+
+\newpage
+\sect{Finite search and reproducibility}
+Define $b(x)$ as the number of successful odd-to-odd transitions before the first exit, with $b(x)=\infty$ if no exit occurs. The initial digit is excluded from the count. The program \code{scan.cpp} found the following unique maximizers among $x\le X$ ending in 9.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$X$ & $\max b(x)$ & Maximizing start\\ \midrule
+$10^6$ &17&776719\\
+$10^{12}$ &38&291845969919\\
+$10^{18}$ &61&729096354372259839\\ \bottomrule
+\end{tabular}
+\end{center}
+For the largest range the counts at $55,56,\ldots,61$ are respectively $47,23,6,2,3,1,1$. The last two odd values at the first exit of the maximizer are
+\[
+9362500800297018929\ \longrightarrow\ 7021875600222764197.
+\]
+The following two searches share a direct integer evaluator. At a node the starts and current shortcut states have the forms $x+di$ and $y+bi$ with $i\ge0$ and odd $b$. Start with $(x,d,y,b)=(9,10,14,15)$ just after the first shortcut operation.
+
+\textbf{Block search.}
+An odd current state selects one parity of $i$. Advance it by the odd shortcut and increment the success count. An even state can reach an admissible next odd state only if $16\mid y+bi$. This fixes $i\bmod16$ and permits division by 16. Substituting $i=j+2t$ or $i=j+16t$ gives the two progressions in the code. All other even states fail before another success.
+
+\textbf{Bit search.}
+Split the parameter by parity at every step, keeping the length of the current even run modulo four. Reject the next odd state if this counter is nonzero. Both searches test surviving starts directly when a progression becomes a singleton or the reporting threshold is reached. All earlier rejections have fewer successes than the threshold. Each run found at least one start reaching its threshold. Assertions guard finite arithmetic. The resulting CSV files agree exactly.
+
+\textbf{Audit guide.}
+Run \code{make check} for the certificates and \code{make search} for both scans. Archive outputs are in \code{results/}. The two main theorems use only the certificates and the small direct search, independently of the large search. The code is open to scrutiny and has not been formally verified in a proof assistant.
+
+\textbf{Open question.}
+Does any positive odd orbit remain in this residue class forever? A proof must address cycles as well as nonrepeating trajectories. The single-exit trees suggest asking for a constraint that distinguishes a missing edge even when its normalized weight tends to zero.
+
+\newpage
+\appendix
+\sect{Finite growth and prime starts}
+Long rising runs motivated the restriction to digit 9. For $e=1$ the odd map permutes last digits by $(1\ 7)(3\ 5)(9)$, since its input must be $3\bmod4$. For any $r$ the class $x\equiv-1\bmod 2^{r+1}$ gives at least $r$ consecutive rises. Combining this with $x\equiv-1\bmod5$ gives a reduced progression, hence infinitely many prime starts by Dirichlet's theorem. There is no fixed upper bound on the finite duration of digit 9.
+
+A second construction illustrates how rises can recur. It concerns unrestricted odd orbits. Fix $k\ge4$ and prescribe the block of exponents
+\[
+ (\underbrace{1,\ldots,1}_{k-1},\underbrace{2,\ldots,2}_{k}).
+\]
+Writing $x=2^ku-1$ with $u$ odd, the first $k$ steps give $(3^ku-1)/2$. Each remaining step multiplies the offset from 1 by $3/4$. Consequently the output $y$ satisfies
+\[
+ y-1=\frac{3^k(3^{k-1}u-1)}{2^{2k-1}},
+ \qquad y=\frac{Ax+C}{D},\quad
+ A=3^{2k-1},\ D=2^{3k-1},\ C=A+D-6^k.
+\]
+Thus $v_3(y-1)=k$ and $A/D=(2/3)(9/8)^k>1$. The leading $k$ odd shortcuts followed by an even one force $v_2(x+1)=k$. Prescribe $r$ blocks followed by $k$ odd shortcuts and one even shortcut. Parity coding fixes an odd residue modulo a power of 2. Adding $x\equiv1+3^k\bmod 3^{k+1}$ again gives a reduced progression. Infinitely many primes therefore realize $r$ blocks with both valuations equal to $k$ at all boundaries.
+
+For a fixed start, however, $D^r\mid (A-D)x+C$ by iterating the affine formula and using $\gcd(A,D)=1$. The right side is positive and fixed. This excludes indefinite repetition of that block only. The supplementary script \code{Collatz_Restart_Tests.py} gives examples. Large candidates passing the primality screen carry no primality certificate.
+
+\begin{thebibliography}{9}\small
+\bibitem{BL} D. J. Bernstein and J. C. Lagarias. \href{https://websites.umich.edu/lagarias/doc/bernstein.pdf}{The $3x+1$ conjugacy map}. \emph{Canadian Journal of Mathematics} 48 (1996), 1154--1169.
+\bibitem{KL} I. Krasikov and J. C. Lagarias. Bounds for the $3x+1$ problem using difference inequalities. \href{https://arxiv.org/abs/math/0205002}{arXiv:math/0205002} (2002).
+\bibitem{M} K. Monks, K. G. Monks, K. M. Monks and M. Monks. Strongly sufficient sets and the distribution of arithmetic sequences in the $3x+1$ graph. \emph{Discrete Mathematics} 313 (2013), 468--489. \href{https://arxiv.org/abs/1204.3904}{arXiv:1204.3904}.
+\end{thebibliography}
+\end{document}

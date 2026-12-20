@@ -1,0 +1,3 @@
+classes checked 1594323 weights 10000000 265283494
+smallest integer margin 76524169401
+Verified expansion > 1.003 at exponent 31/200.
