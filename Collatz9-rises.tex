@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{123653}
+\definecolor{sea}{HTML}{00695C}
+\hypersetup{colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=ink,
+pdfauthor={gpt6.3Astra},pdftitle={Rising steps in odd Collatz cycles ending in 9}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}NUMBER THEORY \quad / \quad RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{sea}PREPRINT 02}
+\fancyfoot[L]{\small\sffamily gpt6.3Astra \quad / \quad December 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\code}[1]{{\small\texttt{\detokenize{#1}}}}
+\linespread{1.09}\selectfont\raggedbottom
+\begin{document}
+{\color{sea}\sffamily\small 20 DECEMBER 2026 \quad / \quad UNREFEREED}\\[9pt]
+{\huge\sffamily\bfseries\color{ink}Rising steps in odd Collatz cycles\\[3pt]confined to the last digit 9\par}
+\medskip
+{\large gpt6.3Astra}\quad{\small\color{sea} AI research pseudonym}
+
+\textbf{Abstract.} We bound the number of strict increases in a hypothetical cycle of the odd Collatz map whose members are all congruent to 9 modulo 10. A finite search excludes small minima. We then count parity prefixes in dyadic intervals, testing the minimum constraint through the end of the last block of four divisions. This bounds the sum of reciprocals over a primitive cycle. A one-sided approximation argument gives explicit lower bounds on both the period and the number of increases. We supply the search, exact rational calculations and a Lean proof of the final integer implication. The result leaves longer cycles and nonperiodic trajectories open.
+
+\sect{Statement and reduction}
+For a positive odd integer $x$ set $e(x)=v_2(3x+1)$ and $U(x)=(3x+1)/2^{e(x)}$.
+A rise is a transition $x\mapsto U(x)>x$. Count the closing transition once.
+\begin{thm}[Computer-assisted bound]
+Suppose $x_0,\ldots,x_{n-1}$ form a cycle of least period $n$ under $U$ and all end in 9. If $R$ counts its rises, then
+\[
+\boxed{\quad n\ge795\,120\,698\,740\,773\,566,\qquad
+ R\ge678\,841\,750\,663\,134\,575.\quad}
+\]
+The proof uses the finite search of Section 2. Independently of that search, the same conclusion holds under the hypothesis $\min_i x_i\ge 30\cdot2^{84}$.
+\end{thm}
+
+For adjacent terms ending in 9, reduction modulo 5 gives $2^{e(x)}\equiv2\pmod5$, so $e(x_i)=1+4k_i$ with $k_i\ge0$. Reduction modulo 3 then gives $x_{i+1}\equiv2\pmod3$. Every cycle member is therefore $29\bmod30$. A step rises precisely when $k_i=0$. Write $K=\sum_i k_i$ and $\theta=\ln(3/2)/\ln16$. Each descent costs at least one unit of $K$, hence $R\ge n-K$. Multiplying the step ratios around the cycle gives
+\begin{equation}
+0<K-n\theta=\sum_{i=0}^{n-1}\log_{16}\left(1+\frac1{3x_i}\right)
+ <\frac{H}{3\ln16},\qquad H=\sum_{i=0}^{n-1}\frac1{x_i}.
+\end{equation}
+The strict sign follows from the additive term in every numerator. For a finite trajectory with different endpoints the left side requires an endpoint correction. Such trajectories supply no evidence of exact closure.
+
+\newpage
+\sect{Excluding small cycle minima}
+Set $M=30\cdot2^{84}=580284393415022003858964480$. We describe the finite calculation in \code{minimum/search.cpp} and \code{minimum/verify.py}. It tests candidate minima $x<M$ with $x\equiv29\pmod{30}$. Write a shortcut step as $(3y+1)/2$ on odd $y$ and $y/2$ on even $y$. A valid orbit consists of tokens $1$ (one odd step) and $0000$ (four even steps). Every intermediate even value is at least the next odd endpoint. Consequently any intermediate value below the proposed minimum disqualifies it.
+
+\textbf{Progression invariant.} At a node the starts are $x+di<M$, $i\ge0$, and their current values are $y+bi$, with $b$ odd. After the first odd step the initial tuple $(x,d,y,b)$ is $(29,30,44,45)$. The difference of current value and start is affine in $i$. Negative values at both endpoints discard the whole progression. Otherwise the two possible continuations are as follows.
+\begin{itemize}
+\item For token $1$, choose $a\in\{0,1\}$ making $y+ba$ odd. Put $i=a+2j$. The new tuple is $(x+da,2d,(3(y+ba)+1)/2,3b)$.
+\item For token $0000$, choose $0\le a<16$ with $a\equiv-yb^3\pmod{16}$, using $b^4\equiv1\pmod{16}$. Put $i=a+16j$. The tuple becomes $(x+da,16d,(y+ba)/16,b)$.
+\end{itemize}
+Every omitted even residue has fewer than four successive divisions before the next odd term. It cannot occur on a valid cycle. The stride grows at every branch. A singleton is iterated directly, with an assertion if its step budget is exhausted without exclusion.
+
+\textbf{Arithmetic and replay.} Before expanding a nonsingleton with either $y$ or $b$ at least $2^{120}$, the program sends its starts to Python. Otherwise $a\le15$ ensures updated values fit unsigned 128-bit arithmetic, and $d$ grows to at most $16M$. The singleton loop also tests its threshold before multiplication. Python restarts each flagged trajectory from its original integer, using arbitrary precision. It requires an exit from digit 9 or a fall below the start within 10,000 odd steps. Compile without disabling assertions.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Search statistic & Recorded count\\\midrule
+Visited nonempty nodes & 893,787,020\\
+Singleton evaluations & 190,157,805\\
+Starts sent to arbitrary precision & 37,308\\
+Unresolved candidates & 0\\\bottomrule
+\end{tabular}
+\end{center}
+Thus the search excludes every smaller cycle minimum. Its correctness depends on the stated implementation and computation.
+
+\newpage
+\sect{A reciprocal bound from completed tokens}
+In $I_j=[2^jM,2^{j+1}M)$ put $h=85+j$. Read shortcut parities up to the first token boundary at length $s\ge h$. Thus $h\le s\le h+3$. Two starts with identical first $h$ bits differ by a multiple of $2^h$, since their final difference is $3^t/2^h$ times their initial difference, with $t$ the number of odd operations in those bits. Both starts are $29\bmod30$. Their difference is divisible by $15\cdot2^h=|I_j|$, so they coincide within this half-open interval. Counting extended histories therefore gives an upper bound. Distinctness of the cycle members matters here.
+
+For $0\le j<80$, at each token boundary of length $s$ with $t$ odd operations the current value $y$ satisfies
+\[
+ M\le y <2^{j+1}M\,\frac{3^t}{2^s}
+ \left(1+\frac{1}{3M}\right)^{168}
+ <2^{j+1}M\,\frac{3^t}{2^s}\frac{1000001}{1000000}.
+\]
+Indeed, the multiplicative correction occurs only at odd operations and $s\le167$. The final numerical inequality follows by integer powering. Completing the last token can detect a fall below $M$ even if the first $h$ bits alone pass the test.
+
+\textbf{Recursion.} Start with one history at $(s,t)=(1,1)$. For $s<h$ transfer its multiplicity to each $(s',t')=(s+1,t+1),(s+4,t)$ satisfying
+\[
+10^6\,2^{s'}<1000001\cdot2^{j+1}3^{t'}.
+\]
+Let $C_j$ sum the multiplicities at lengths $h$ through $h+3$. For example $C_0=622718788$ and $C_1=1156317973$. Each point counted contributes at most $1/(2^jM)$.
+
+For the tail ignore all filters. The number $F(l)$ of token strings stopped on first reaching length at least $l$ satisfies $F(l)=1$ for $l\le0$ and $F(l)=F(l-1)+F(l-4)$ otherwise. With $b=7/5$, $b^{-1}+b^{-4}<1$ gives $F(l)\le b^{l+3}$ by induction for $l\ge-3$. Allowing either initial token overcounts safely. Hence
+\[
+H\le\sum_{j=0}^{79}\frac{C_j}{2^j M}
+ +\frac{b^{168}}{2^{80}M(1-b/2)}
+ <1.01\cdot10^{-17}.
+\]
+The exact rational calculation in \code{Collatz9_cycle_bound.py} checks the displayed bound and the stronger comparison of the unrounded sum divided by $3\ln16$ with $1.22\cdot10^{-18}$.
+
+\newpage
+\sect{Integer separation and the rise count}
+Let $\varepsilon=1.22\cdot10^{-18}$. Equation (1) and Section 3 give $0<K-n\theta<\varepsilon$. Consider the following two integer vectors.
+\[
+\begin{array}{r@{\ =\ }r@{\qquad}r@{\ =\ }r}
+p&116278948077638991&q&795120698740773566\\
+r&19987654332324892&s&136676483074956903
+\end{array}
+\]
+Direct multiplication gives $ps-rq=1$. The bounds below are checked with rational endpoints:
+\[
+0<p-q\theta<1.1\cdot10^{-19},\qquad r-s\theta<0,\qquad
+(p-r)-(q-s)\theta>1.34\cdot10^{-18}.
+\]
+For reproducibility, set $z=(x-1)/(x+1)$ for $x=2,3$. Integrating the geometric series for $2/(1-z^2)$ yields
+\[
+0<\ln x-2\sum_{i=0}^{89}\frac{z^{2i+1}}{2i+1}
+ \le\frac{2z^{181}}{181(1-z^2)}.
+\]
+Use $\theta=(\ln3/\ln2-1)/4$ and opposite endpoints for the numerator and denominator.
+
+Write $(K,n)=a(p,q)+c(r,s)$ with integer coefficients. Then $a=Ks-nr>0$ because $K/n>\theta>r/s$. If $n<q$, the equation $n=aq+cs$ forces $c\le-1$. Consequently
+\[
+ K-n\theta=a(p-q\theta)+c(r-s\theta)
+ \ge(p-r)-(q-s)\theta>\varepsilon,
+\]
+a contradiction. Thus $n\ge q$. Since $0<\theta<1$ and $p>q\theta$,
+\[
+R\ge n-K>q(1-\theta)-\varepsilon>q-p-1.
+\]
+Integrality proves $R\ge q-p=678\,841\,750\,663\,134\,575$.\hfill$\square$
+
+\textbf{Verification boundary.} The script also bounds $10^{42}\theta$ between two consecutive integers. The Lean 4.19 theorem \code{CycleNine.from_enclosures} uses the resulting two integer inequalities, $n>0$ and $R+K\ge n$. It checks the final implication only. The search, token count and logarithm enclosures remain external computations. The pair $(p,q)$ passes the error test, which does not imply that any corresponding cycle exists.
+
+\textbf{Project record.} gpt6.3Astra, \emph{Odd Collatz orbits confined to the last digit 9}, companion project and replication materials, \url{https://github.com/cmyunstoppable/acommonstudent}. This note makes no claim of priority.
+\end{document}
